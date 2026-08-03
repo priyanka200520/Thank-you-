@@ -1,0 +1,703 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --night: #06172f;
+  --deep: #04111f;
+  --water: #0a3158;
+  --water-light: #19598e;
+  --white: #f7fbff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  background: #000;
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.scene {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.hero {
+  min-height: 130vh;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(48, 82, 125, 0.2), transparent 32%),
+    linear-gradient(to bottom, #031632 0%, #06172f 52%, #0b2747 53%, #092038 100%);
+}
+
+.stars,
+.space-stars,
+.particles,
+.bubbles,
+.shooting-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star,
+.space-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.65;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.moon-wrap {
+  position: absolute;
+  top: 13vh;
+  left: 50%;
+  width: clamp(150px, 22vw, 260px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+
+.moon,
+.moon-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.moon {
+  z-index: 2;
+  background:
+    radial-gradient(circle at 34% 32%, rgba(255,255,255,0.95) 0 7%, transparent 8%),
+    radial-gradient(circle at 62% 38%, rgba(205,196,183,0.45) 0 10%, transparent 11%),
+    radial-gradient(circle at 48% 66%, rgba(190,182,173,0.34) 0 13%, transparent 14%),
+    radial-gradient(circle at 72% 70%, rgba(213,205,191,0.36) 0 8%, transparent 9%),
+    radial-gradient(circle at 42% 48%, #fffaf0 0%, #efe2c8 56%, #d9c9ab 100%);
+  box-shadow:
+    inset -18px -12px 28px rgba(90, 78, 64, 0.18),
+    0 0 28px rgba(255, 244, 210, 0.8);
+  animation: moonFloat 7s ease-in-out infinite;
+}
+
+.moon-glow {
+  background: rgba(255, 246, 218, 0.35);
+  filter: blur(35px);
+  transform: scale(1.35);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 8;
+  width: min(90%, 760px);
+  margin-top: -5vh;
+  text-align: center;
+  text-shadow: 0 3px 18px rgba(0,0,0,0.55);
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  opacity: 0.78;
+}
+
+h1,
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  line-height: 1.05;
+}
+
+.scroll-hint {
+  margin-top: 24px;
+  font-size: 0.9rem;
+  opacity: 0.7;
+  animation: hint 2s ease-in-out infinite;
+}
+
+.ocean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(79, 139, 189, 0.85) 0%,
+      rgba(45, 92, 145, 0.95) 28%,
+      rgba(25, 56, 100, 0.98) 65%,
+      rgba(8, 25, 48, 1) 100%
+    );
+
+  box-shadow:
+    inset 0 15px 35px rgba(188, 224, 255, 0.18),
+    0 -8px 30px rgba(135, 189, 255, 0.15);
+}
+
+/* Soft glowing surface line */
+.ocean::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 120%;
+  height: 18px;
+
+  background:
+    linear-gradient(
+      to right,
+      transparent,
+      rgba(196, 230, 255, 0.65),
+      rgba(218, 203, 255, 0.55),
+      rgba(196, 230, 255, 0.65),
+      transparent
+    );
+
+  filter: blur(5px);
+  opacity: 0.8;
+  animation: surfaceGlow 5s ease-in-out infinite alternate;
+}
+
+/* Subtle moving shine over the whole water */
+.ocean::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.06) 0 2px,
+      transparent 2px 10px
+    );
+
+  animation: waterTexture 8s linear infinite;
+  opacity: 0.7;
+}
+
+/* Moon reflection */
+.reflection {
+  position: absolute;
+  top: -2%;
+  left: 50%;
+  width: 30%;
+  height: 95%;
+
+  transform: translateX(-50%);
+
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 246, 214, 0.65) 0 4px,
+      rgba(255, 246, 214, 0.18) 4px 10px,
+      transparent 10px 18px
+    );
+
+  clip-path: polygon(
+    45% 0,
+    55% 0,
+    75% 22%,
+    64% 44%,
+    87% 67%,
+    100% 100%,
+    0 100%,
+    13% 67%,
+    36% 44%,
+    25% 22%
+  );
+
+  filter: blur(4px);
+  opacity: 0.9;
+
+  animation: cuteReflection 3.5s ease-in-out infinite alternate;
+}
+
+/* General wave styling */
+.wave {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  border-radius: 45%;
+  filter: blur(1px);
+}
+
+/* Main soft wave */
+.wave-one {
+  top: -18px;
+  height: 58px;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(180, 224, 250, 0.38),
+      rgba(91, 155, 205, 0.16)
+    );
+
+  animation: cuteWaveOne 7s ease-in-out infinite;
+}
+
+/* Lavender wave */
+.wave-two {
+  top: 18px;
+  height: 42px;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(200, 186, 255, 0.22),
+      rgba(143, 169, 230, 0.08)
+    );
+
+  animation: cuteWaveTwo 5.5s ease-in-out infinite;
+}
+
+/* Tiny glossy wave */
+.wave-three {
+  top: 55px;
+  height: 26px;
+
+  background:
+    rgba(220, 241, 255, 0.1);
+
+  animation: cuteWaveThree 8s ease-in-out infinite;
+}
+
+/* Sparkles inside the water */
+.water-sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  box-shadow:
+    0 0 6px rgba(255, 255, 255, 0.9),
+    0 0 14px rgba(179, 213, 255, 0.75);
+
+  z-index: 5;
+
+  animation: waterSparkle 3s ease-in-out infinite;
+}
+
+/* Soft mist sitting above the ocean */
+.water-mist {
+  position: absolute;
+  left: -10%;
+  top: -50px;
+  width: 120%;
+  height: 100px;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(218, 230, 255, 0.18),
+      transparent 65%
+    );
+
+  filter: blur(20px);
+  opacity: 0.8;
+
+  animation: mistFloat 10s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.wave-one {
+  top: -24px;
+  height: 55px;
+  background: rgba(111, 177, 218, 0.42);
+  animation: waveShift 7s ease-in-out infinite;
+}
+
+.wave-two {
+  top: 12px;
+  height: 40px;
+  background: rgba(175, 215, 236, 0.18);
+  animation: waveShift 5s ease-in-out infinite reverse;
+}
+
+.wave-three {
+  top: 52px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.09);
+  animation: waveShift 9s ease-in-out infinite;
+}
+
+/* UNDERWATER */
+.underwater {
+  min-height: 145vh;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(67, 150, 203, 0.42), transparent 35%),
+    linear-gradient(to bottom, #0c4d77 0%, #073452 38%, #031a2b 75%, #010911 100%);
+}
+
+.surface-glow {
+  position: absolute;
+  top: -5%;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  background: linear-gradient(to bottom, rgba(165, 224, 255, 0.35), transparent);
+  filter: blur(18px);
+}
+
+.light-rays span {
+  position: absolute;
+  top: -5%;
+  width: 12%;
+  height: 70%;
+  background: linear-gradient(to bottom, rgba(179,230,255,0.20), transparent);
+  filter: blur(12px);
+  transform-origin: top;
+  animation: raySway 8s ease-in-out infinite alternate;
+}
+
+.light-rays span:nth-child(1) { left: 12%; transform: rotate(10deg); }
+.light-rays span:nth-child(2) { left: 34%; transform: rotate(-6deg); animation-delay: -2s; }
+.light-rays span:nth-child(3) { left: 58%; transform: rotate(8deg); animation-delay: -4s; }
+.light-rays span:nth-child(4) { left: 78%; transform: rotate(-10deg); animation-delay: -1s; }
+
+.bubble {
+  position: absolute;
+  bottom: -60px;
+  border: 1px solid rgba(230, 249, 255, 0.6);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  animation: riseBubble linear infinite;
+}
+
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(210,240,255,0.45);
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+.message,
+.final-message {
+  position: relative;
+  z-index: 5;
+  width: min(88%, 760px);
+  text-align: center;
+}
+
+.message h2 {
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  line-height: 1.15;
+}
+
+.whale {
+  position: absolute;
+  right: -220px;
+  bottom: 16%;
+  width: 180px;
+  height: 65px;
+  border-radius: 60% 45% 50% 50%;
+  background: rgba(1, 8, 16, 0.62);
+  filter: blur(1px);
+  animation: whaleSwim 18s linear infinite;
+}
+
+.whale::before,
+.whale::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+}
+
+.whale::before {
+  left: -38px;
+  top: 19px;
+  width: 52px;
+  height: 26px;
+  clip-path: polygon(100% 50%, 0 0, 25% 50%, 0 100%);
+}
+
+.whale::after {
+  right: 30px;
+  bottom: -18px;
+  width: 45px;
+  height: 24px;
+  border-radius: 80% 20%;
+  transform: rotate(25deg);
+}
+
+/* SPACE */
+.space {
+  min-height: 150vh;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(94, 73, 145, 0.18), transparent 35%),
+    radial-gradient(circle at 20% 65%, rgba(30, 78, 120, 0.14), transparent 30%),
+    #00030a;
+}
+
+.milky-way {
+  position: absolute;
+  width: 135%;
+  height: 48%;
+  left: -18%;
+  top: 17%;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(255,255,255,0.38) 0%,
+      rgba(151,128,191,0.30) 15%,
+      rgba(68,90,157,0.22) 38%,
+      transparent 72%);
+  filter: blur(11px);
+  opacity: 0.8;
+  animation: galaxyTurn 30s linear infinite;
+}
+
+.final-message {
+  display: grid;
+  gap: 18px;
+}
+
+.final-message p {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 3vw, 2.2rem);
+  opacity: 0.88;
+}
+
+.final-message h2 {
+  margin-top: 14px;
+  font-size: clamp(2.3rem, 6vw, 5rem);
+}
+
+.final-message h2 span {
+  color: #d9e8ff;
+}
+
+.shooting-star {
+  position: absolute;
+  width: 130px;
+  height: 2px;
+  border-radius: 100%;
+  background: linear-gradient(to left, rgba(255,255,255,0), #fff);
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 0 7px #fff);
+  animation: shoot 1.5s linear forwards;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.22; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes moonFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+@keyframes hint {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+
+@keyframes waterShimmer {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(20%); }
+}
+
+@keyframes reflectionMove {
+  from { transform: translateX(-50%) scaleX(0.82); opacity: 0.55; }
+  to { transform: translateX(-50%) scaleX(1.2); opacity: 0.9; }
+}
+
+@keyframes waveShift {
+  0%, 100% { transform: translateX(-2%) scaleY(1); }
+  50% { transform: translateX(3%) scaleY(0.72); }
+}
+
+@keyframes raySway {
+  from { transform: rotate(-8deg) translateX(-15px); opacity: 0.35; }
+  to { transform: rotate(9deg) translateX(18px); opacity: 0.75; }
+}
+
+@keyframes riseBubble {
+  from { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+  15% { opacity: 0.8; }
+  to { transform: translateY(-125vh) translateX(35px) scale(1.15); opacity: 0; }
+}
+
+@keyframes drift {
+  from { transform: translate(-15px, 0); opacity: 0.2; }
+  to { transform: translate(18px, -30px); opacity: 0.8; }
+}
+
+@keyframes whaleSwim {
+  from { right: -220px; transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-35px) rotate(2deg); }
+  to { right: calc(100% + 220px); transform: translateY(0) rotate(-2deg); }
+}
+
+@keyframes galaxyTurn {
+  from { transform: rotate(-18deg) scale(1); }
+  to { transform: rotate(342deg) scale(1.03); }
+}
+
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0,0) rotate(-24deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-600px, 350px) rotate(-24deg); }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    min-height: 120vh;
+  }
+
+  .moon-wrap {
+    top: 14vh;
+  }
+
+  .hero-copy {
+    margin-top: 8vh;
+    padding-inline: 18px;
+  }
+
+  .ocean {
+    height: 48%;
+  }
+
+  .reflection {
+    width: 42%;
+  }
+
+  .underwater,
+  .space {
+    min-height: 130vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes surfaceGlow {
+  from {
+    transform: translateX(-4%) scaleX(0.95);
+    opacity: 0.55;
+  }
+
+  to {
+    transform: translateX(4%) scaleX(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes waterTexture {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes cuteReflection {
+  from {
+    transform: translateX(-50%) scaleX(0.78);
+    opacity: 0.55;
+  }
+
+  to {
+    transform: translateX(-50%) scaleX(1.18);
+    opacity: 0.95;
+  }
+}
+
+@keyframes cuteWaveOne {
+  0%,
+  100% {
+    transform: translateX(-2%) translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateX(3%) translateY(5px) scaleY(0.82);
+  }
+}
+
+@keyframes cuteWaveTwo {
+  0%,
+  100% {
+    transform: translateX(3%) translateY(0) scaleY(0.9);
+  }
+
+  50% {
+    transform: translateX(-3%) translateY(-4px) scaleY(1.08);
+  }
+}
+
+@keyframes cuteWaveThree {
+  0%,
+  100% {
+    transform: translateX(-1%) translateY(0);
+  }
+
+  50% {
+    transform: translateX(4%) translateY(3px);
+  }
+}
+
+@keyframes waterSparkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes mistFloat {
+  from {
+    transform: translateX(-3%) translateY(0);
+  }
+
+  to {
+    transform: translateX(3%) translateY(-8px);
+  }
+}
